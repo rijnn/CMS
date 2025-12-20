@@ -15,7 +15,7 @@
       <div class="row mb-3">
         <label for="name" class="col-sm-4 ">Full Name</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" id="name" name="name" required>
+          <input type="text" class="form-control" id="name" name="name" value="{{ t.name }}" required>
         </div>
       </div>
 
@@ -23,11 +23,11 @@
         <label class="col-sm-4 ">Gender</label>
         <div class="col-sm-8">
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="gender" id="male" required>
+            <input class="form-check-input" type="radio" name="gender" value="male" {% if t.gender == 'male' %}checked{% endif %} id="male" required>
             <label class="form-check-label" for="male">Male</label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="gender" id="female" required>
+            <input class="form-check-input" type="radio" name="gender" value="female" {% if t.gender == 'female' %}checked{% endif %} id="female" required>
             <label class="form-check-label" for="female">Female</label>
           </div>
         </div>
@@ -36,28 +36,28 @@
       <div class="row mb-3">
         <label for="dob" class="col-sm-4 ">Date of Birth</label>
         <div class="col-sm-8">
-          <input type="date" class="form-control" id="dob" name="dob" required>
+          <input type="date" class="form-control" id="dob" name="dob" value="{{ t.dob | date:'Y-m-d' }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="email" class="col-sm-4 ">Email address</label>
         <div class="col-sm-8">
-          <input type="email" class="form-control" id="email" name="email" required>
+          <input type="email" class="form-control" id="email" name="email" value="{{ t.email }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="phone" class="col-sm-4 ">Phone Number</label>
         <div class="col-sm-8">
-          <input type="tel" pattern="[0-9]{10}" class="form-control" id="phone" name="phone" required>
+          <input type="tel" pattern="[0-9]{10}" class="form-control" id="phone" name="phone" value="{{ t.phone }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="place" class="col-sm-4 ">Place</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" id="place" name="place" required>
+          <input type="text" class="form-control" id="place" name="place" value="{{ t.place }}" required>
         </div>
       </div>
 
@@ -71,21 +71,21 @@
       <div class="row mb-3">
         <label for="state" class="col-sm-4 ">State</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" id="state" name="state" required>
+          <input type="text" class="form-control" id="state" name="state" value="{{ t.state }}" required>
         </div>
       </div>
 
         <div class="row mb-3">
         <label for="district" class="col-sm-4 ">District</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" name="district" required>
+          <input type="text" class="form-control" name="district" value="{{ t.district }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="pincode" class="col-sm-4 ">Pincode</label>
         <div class="col-sm-8">
-          <input type="text" pattern="[0-9]{6}" class="form-control" id="pincode" name="pincode" required>
+          <input type="text" pattern="[0-9]{6}" class="form-control" id="pincode" name="pincode" value="{{ t.pin }}" required>
         </div>
       </div>
 
@@ -93,6 +93,7 @@
         <label for="photo" class="col-sm-4 ">Upload Photo</label>
         <div class="col-sm-8">
             <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+            <img src="{{ t.photo }}" height="100" width="100">
         </div>
       </div>
 
@@ -101,7 +102,7 @@
 
             {% for i in c %}
 
-                <option value="{{ i.id }}">{{ i.course_name }}</option>
+                <option value="{{ i.id }}" {% if t.COURSE.id == i.id %}selected{% endif %}>{{ i.course_name }}</option>
 
             {% endfor %}
 

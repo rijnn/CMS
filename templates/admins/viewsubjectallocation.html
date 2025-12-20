@@ -1,3 +1,6 @@
+{% extends 'admins/index.html' %}
+{% block body %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,18 +22,25 @@
           <th>Semester</th>
           <th>Subject</th>
           <th>Teacher</th>
+            <th>Action</th>
         </tr>
       </thead>
       <tbody>
         <!-- Sample Data Row -->
+        {% for i in d  %}
         <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.TEACHER.COURSE.course_name }}</td>
+            <td>{{ i.SUBJECT.semester }}</td>
+            <td>{{ i.SUBJECT.subject_name }}</td>
+            <td>{{ i.TEACHER.name }}</td>
+        <td>
+            <a href="/myapp/edit_allocated_subject_get/{{ i.id }}" class="btn btn-primary">Edit</a>
+            <a href="/myapp/delete_subjectallocation/{{ i.id }}" class="btn btn-danger">Delete</a>
+        </td>
 
         </tr>
+        {% endfor %}
 
         <!-- Add more rows dynamically from backend -->
       </tbody>
@@ -48,3 +58,4 @@
   </script>
 </body>
 </html>
+{% endblock %}

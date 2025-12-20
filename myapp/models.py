@@ -65,6 +65,11 @@ class SubjectAllocation(models.Model):
     TEACHER=models.ForeignKey(Teacher, on_delete=models.CASCADE)
     SUBJECT=models.ForeignKey(Subject, on_delete=models.CASCADE)
 
+class Examschedule(models.Model):
+    date=models.DateField()
+    SUBJECT=models.ForeignKey(Subject, on_delete=models.CASCADE)
+
+
 class Complaint(models.Model):
     date=models.DateField()
     complaint=models.CharField(max_length=1000)

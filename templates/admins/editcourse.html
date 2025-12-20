@@ -32,7 +32,7 @@
 
                              {% for i in d %}
 
-                                 <option value="{{ i.id }}">{{ i.name }}</option>
+                                 <option value="{{ i.id }}" {% if c.DEPARTMENT.id == i.id %}selected{% endif %}>{{ i.name }}</option>
 
                              {% endfor %}
 

@@ -1,17 +1,20 @@
 from datetime import datetime
-from django.contrib.auth import authenticate, login
+
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.core.files.storage import FileSystemStorage
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 
 
 # Create your views here.
 from myapp.models import Teacher, Course, Department, Subject, Student, Library, Timetable, Fee, Notification, Exam, \
-    Complaint, Feedback, SubjectAllocation
+    Complaint, Feedback, SubjectAllocation, Examschedule
 
 
 def admin_home(request):
-    return render(request,"admins/adminhome.html")
+    return render(request,"admins/index.html")
 
 def login_get(request):
     return render(request, 'login.html')
@@ -27,12 +30,42 @@ def login_post(request):
         login(request,user)
         if user.groups.filter(name="Admin").exists():
             return redirect('/myapp/admin_home/')
+
+        elif user.groups.filter(name="Library").exists():
+            return redirect('/myapp/library_get/')
+
+        elif user.groups.filter(name="Parent").exists():
+            return redirect('/myapp/parent_get/')
         else:
             return redirect('/myapp/login_get/')
     else:
         return redirect('/myapp/login_get/')
 
+
+def flutter_login(request):
+    username = request.POST['username']
+    password = request.POST['password']
+
+    user=authenticate(request, username=username, password=password)
+
+    if user is not None:
+        login(request,user)
+        if user.groups.filter(name="Teacher").exists():
+            return JsonResponse({'status': "ok","lid":str(user.id),'type':'Teacher'})
+
+        elif user.groups.filter(name="Student").exists():
+            return JsonResponse({'status': "ok","lid":str(user.id),'type':'Teacher'})
+        else:
+            return JsonResponse({'status': "no"})
+    else:
+        return JsonResponse({'status': "no"})
+
+
+
+def logout_get(request):
+    logout(request)
     return redirect('/myapp/login_get/')
+
 
 
 def change_password(request):
@@ -84,7 +117,7 @@ def add_student_post(request):
     s.pin=pin
     s.photo=path
     s.parent_name=pname
-    s.parent_emal=pemail
+    s.parent_email=pemail
     s.parent_phone=pphone
     s.COURSE_id=course
     s.AUTHUSERSTUDENT=t
@@ -111,19 +144,23 @@ def edit_student_post(request):
     district = request.POST['district']
     state = request.POST['state']
     pin = request.POST['pincode']
-    photo = request.FILES['photo']
     course = request.POST['course']
     pname = request.POST['pname']
     pphone = request.POST['pphone']
     pemail = request.POST['pemail']
     id = request.POST['id']
 
-    fs = FileSystemStorage()
-    filename = datetime.now().strftime("%Y%M%D%H%M%S") + ".jpg"
-    fs.save(filename, photo)
-    path = fs.url(filename)
 
     s = Student.objects.get(id=id)
+
+    if 'photo' in request.FILES:
+        photo = request.FILES['photo']
+        fs = FileSystemStorage()
+        filename = datetime.now().strftime("%Y%M%D%H%M%S")+".jpg"
+        fs.save(filename,photo)
+        path = fs.url(filename)
+        s.photo = path
+        s.save()
 
     t = s.AUTHUSERSTUDENT
     t.username=email
@@ -142,7 +179,6 @@ def edit_student_post(request):
     s.district = district
     s.state = state
     s.pin = pin
-    s.photo = path
     s.parent_name = pname
     s.parent_emal = pemail
     s.parent_phone = pphone
@@ -199,7 +235,7 @@ def add_teacher_post(request):
     s.COURSE_id=course
     s.AUTHUSER=t
     s.save()
-    return redirect('/myapp/add_teacher/')
+    return redirect('/myapp/view_teacher/')
 
 def view_teacher(request):
     t = Teacher.objects.all()
@@ -220,22 +256,24 @@ def edit_teacher_post(request):
     district=request.POST['district']
     state=request.POST['state']
     pin=request.POST['pincode']
-    photo=request.FILES['photo']
+
     course=request.POST['course']
     id=request.POST['id']
-
-    fs = FileSystemStorage()
-    filename = datetime.now().strftime("%Y%M%D%H%M%S")+".jpg"
-    fs.save(filename,photo)
-    path = fs.url(filename)
-
     s = Teacher.objects.get(id=id)
+
+    if 'photo' in request.FILES:
+        photo = request.FILES['photo']
+        fs = FileSystemStorage()
+        filename = datetime.now().strftime("%Y%M%D%H%M%S")+".jpg"
+        fs.save(filename,photo)
+        path = fs.url(filename)
+        s.photo = path
+        s.save()
 
     t = s.AUTHUSER
     t.username = email
     t.set_password(phone)
     t.save()
-
 
     s.name=name
     s.email=email
@@ -246,7 +284,6 @@ def edit_teacher_post(request):
     s.district=district
     s.state=state
     s.pin=pin
-    s.photo=path
     s.AUTHUSER=t
     s.COURSE_id=course
     s.save()
@@ -268,7 +305,7 @@ def add_course_post(request):
     c.semester=semester
     c.DEPARTMENT_id=dept
     c.save()
-    return redirect('/myapp/add_course/')
+    return redirect('/myapp/view_course/')
 
 def add_course(request):
     d=Department.objects.all()
@@ -316,7 +353,7 @@ def add_subject_post(request):
     s.semester=semester
     s.COURSE_id=course
     s.save()
-    return redirect('/myapp/add_subject/')
+    return redirect('/myapp/view_subject/')
 
 def view_subject(request):
     c=Subject.objects.all()
@@ -334,10 +371,10 @@ def edit_subject_post(request):
     course=request.POST['course']
     i=request.POST['id']
 
-    c=Subject.objects.get(id=id)
-    c.subject_name=course
+    c=Subject.objects.get(id=i)
+    c.subject_name=name
     c.semester=semester
-    c.COURSE_id=i
+    c.COURSE_id=course
     c.save()
     return redirect('/myapp/view_subject/')
 
@@ -352,7 +389,7 @@ def add_department_post(request):
     a=Department()
     a.name=dept
     a.save()
-    return redirect("/myapp/add_department/")
+    return redirect("/myapp/view_department/")
 
 def edit_department(request, id):
     a=Department.objects.get(id=id)
@@ -438,15 +475,18 @@ def edit_library_post(request):
     state=request.POST['state']
     district=request.POST['district']
     pin=request.POST['pincode']
-    photo=request.FILES['photo']
     id=request.POST['id']
 
     l=Library.objects.get(id=id)
 
-    fs = FileSystemStorage()
-    filename = datetime.now().strftime("%Y%M%D%H%M%S")+".jpg"
-    fs.save(filename,photo)
-    path = fs.url(filename)
+    if 'photo' in request.FILES:
+        photo = request.FILES['photo']
+        fs = FileSystemStorage()
+        filename = datetime.now().strftime("%Y%M%D%H%M%S") + ".jpg"
+        fs.save(filename, photo)
+        path = fs.url(filename)
+        l.photo = path
+        l.save()
 
     t = l.AUTHUSER
     t.username=email
@@ -458,7 +498,6 @@ def edit_library_post(request):
     l.phone=phone
     l.place=place
     l.district=district
-    l.photo=path
     l.state=state
     l.pin=pin
     l.gender=gender
@@ -500,15 +539,34 @@ def add_fee(request):
     return render(request,"admins/addfee.html", {'d':c})
 
 def add_fee_post(request):
-    return redirect('/myapp/add_fee/')
+    course=request.POST['course']
+    sem=request.POST['sem']
+    amount=request.POST['amount']
+
+
+    obj=Fee()
+    obj.COURSE_id=course
+    obj.semester=sem
+    obj.amount=amount
+    obj.save()
+    return redirect('/myapp/view_fee/')
 
 def edit_fee(request, id):
     c=Course.objects.all()
     f=Fee.objects.get(id=id)
-
     return render(request, "admins/editfee.html", {'c':c, 'f':f})
 
 def edit_fee_post(request):
+    course = request.POST['course']
+    sem = request.POST['sem']
+    amount = request.POST['amount']
+    id=request.POST['fid']
+
+    obj=Fee.objects.get(id=id)
+    obj.COURSE_id = course
+    obj.semester = sem
+    obj.amount = amount
+    obj.save()
     return redirect('/myapp/view_fee')
 
 def view_fee(request):
@@ -521,16 +579,66 @@ def add_notification(request):
     return render(request, "admins/addnotification.html")
 
 def add_notification_post(request):
-    return redirect("/myapp/add_notification")
+    title=request.POST['title']
+    description=request.POST['description']
+
+    obj=Notification()
+    obj.date=datetime.now().today()
+    obj.title=title
+    obj.description=description
+    obj.save()
+
+    return redirect("/myapp/view_notification")
 
 def view_notification(request):
     n=Notification.objects.all()
     return render(request, "admins/viewnotification.html", {'d':n})
 
+
+def delete_notification(request, id):
+    Notification.objects.get(id=id).delete()
+    return redirect("/myapp/view_notification/")
+
 ############
+def add_exam_schedule_get(request,id):
+    return render(request,'admins/exam_schedule.html',{'sid':id})
+
+def add_exam_schedule_post(request):
+    id=request.POST['id']
+    date=request.POST['date']
+
+    obj=Examschedule()
+    obj.SUBJECT_id=id
+    obj.date=date
+    obj.save()
+    return redirect('/myapp/view_exam/')
+
+def edit_exam_schedule_get(request,id):
+    d=Examschedule.objects.get(id=id)
+
+    return render(request,'admins/edit_exam.html',{'d':d})
+
+def edit_exam_schedule_post(request):
+    date=request.POST['date']
+    id=request.POST['id']
+
+    obj=Examschedule.objects.get(id=id)
+    obj.date=date
+    obj.save()
+
+    return redirect('/myapp/view_exam/')
+
+def delete_exam_schedule(request,id):
+    Examschedule.objects.get(id=id).delete()
+    return redirect('/myapp/view_exam/')
+
+def view_teacher_exam(request):
+    e=Exam.objects.all()
+    return render(request,"admins/view_teacher_exam.html",{'d':e})
+
 
 def view_exam(request):
-    e=Exam.objects.all()
+    e=Examschedule.objects.all()
     return render(request, "admins/viewexam.html", {'d':e})
 
 def delete_exam(request, id):
@@ -538,10 +646,43 @@ def delete_exam(request, id):
     return redirect('/myapp/view_exam/')
 
 ############
+def allocate_subject_get(request):
+    t=Teacher.objects.all()
+    s=Subject.objects.all()
+    return render(request,'admins/allocate_subject.html',{'t':t ,'s':s})
+
+def allocate_subject_post(request):
+    teacher=request.POST['teacher']
+    subject=request.POST['sub']
+
+    objs=SubjectAllocation()
+    objs.TEACHER_id=teacher
+    objs.SUBJECT_id=subject
+    objs.save()
+    return redirect('/myapp/view_subjectallocation/')
+
 
 def view_subjectallocation(request):
     s=SubjectAllocation.objects.all()
     return render(request, "admins/viewsubjectallocation.html", {'d':s})
+
+def edit_allocated_subject_get(request,id):
+    t = Teacher.objects.all()
+    s = Subject.objects.all()
+    d=SubjectAllocation.objects.get(id=id)
+    return render(request,'admins/edit_allocate_subject.html',{'t':t,'s':s,'d':d})
+
+def edit_allocate_subject_post(request):
+    teacher = request.POST['teacher']
+    subject = request.POST['sub']
+    id = request.POST['id']
+
+    objs = SubjectAllocation.objects.get(id=id)
+    objs.TEACHER_id = teacher
+    objs.SUBJECT_id = subject
+    objs.save()
+    return redirect('/myapp/view_subjectallocation/')
+
 
 def delete_subjectallocation(request, id):
     SubjectAllocation.objects.get(id=id).delete()
@@ -553,13 +694,108 @@ def view_complaint(request):
     c=Complaint.objects.all()
     return render(request, "admins/viewcomplaint.html", {'d':c})
 
+def send_reply_get(request,id):
+    d=Complaint.objects.get(id=id)
+    return render(request,'admins/send_reply.html',{'d':d})
+
+def send_reply_post(request):
+    reply=request.POST['reply']
+    id=request.POST['id']
+    d=Complaint.objects.get(id=id)
+
+    d.reply=reply
+    d.status='replied'
+    d.save()
+    return redirect('/myapp/view_complaint/')
+
 def view_feedback(request):
     f=Feedback.objects.all()
     return render(request, "admins/viewfeedback.html", {'d':f})
+
+def change_password_get(request):
+    return render(request, 'admins/changepassword.html')
+
+def change_password_post(request):
+    old=request.POST['oldpassword']
+    new=request.POST['npassword']
+    con=request.POST['conpassword']
+
+    data=request.user
+    if not data.check_password(old):
+        messages.error(request,'invalid password')
+        return redirect("/myapp/change_password_get/")
+    if new != con:
+        messages.error(request,"password does not match")
+        return redirect("/myapp/change_password_get/")
+
+    data.set_password(new)
+    data.save()
+    return redirect('/myapp/login_get/')
+
+# u=User.objects.get(username='admin')
+# u.set_password('admin123')
+# u.save()
 
 ###########
 
 
 
 
+#Parent
+def parent_get(request):
+    return render(request,'parent/parent_home.html')
+
+def parent_view_profile(request):
+    s=Student.objects.filter(AUTHUSERPARENT=request.user)
+    return render(request, 'parent/view_profile.html', {'s':s})
+
+def parent_change_password_get(request):
+    return render(request, 'parent/parent_change_password.html')
+
+def parent_change_password_post(request):
+    old=request.POST['oldpassword']
+    new=request.POST['npassword']
+    con=request.POST['conpassword']
+
+    data=request.user
+    if not data.check_password(old):
+        messages.error(request,'invalid password')
+        return redirect("/myapp/parent_change_password_get/")
+    if new != con:
+        messages.error(request,"password does not match")
+        return redirect("/myapp/parent_change_password_get/")
+
+    data.set_password(new)
+    data.save()
+    return redirect('/myapp/login_get/')
+
+##library
+
+
+def library_get(request):
+    return render(request,'librarian/library_home.html')
+
+def library_view_profile(request):
+    s=Library.objects.get(AUTHUSER=request.user)
+    return render(request, 'librarian/library_view_profile.html', {'i':s})
+
+def library_change_password_get(request):
+    return render(request, 'librarian/library_change_password.html')
+
+def library_change_password_post(request):
+    old=request.POST['oldpassword']
+    new=request.POST['npassword']
+    con=request.POST['conpassword']
+
+    data=request.user
+    if not data.check_password(old):
+        messages.error(request,'invalid password')
+        return redirect("/myapp/library_change_password_get/")
+    if new != con:
+        messages.error(request,"password does not match")
+        return redirect("/myapp/library_change_password_get/")
+
+    data.set_password(new)
+    data.save()
+    return redirect('/myapp/login_get/')
 

@@ -19,9 +19,11 @@ from django.urls import path
 from myapp import views
 
 urlpatterns = [
-    path('', views.login_get),
+    path('login_get/',views.login_get),
     path('login_post/', views.login_post),
-    path('change_password/', views.change_password),
+    path('logout_get/', views.logout_get),
+    path('change_password_get/', views.change_password_get),
+    path('change_password_post/', views.change_password_post),
     path('admin_home/', views.admin_home),
 
     path('add_fee/', views.add_fee),
@@ -33,6 +35,7 @@ urlpatterns = [
     path('add_notification/', views.add_notification),
     path('add_notification_post/', views.add_notification_post),
     path('view_notification/', views.view_notification),
+    path('delete_notification/<id>', views.delete_notification),
 
     path('add_timetable/', views.add_timetable),
     path('add_timetable_post/', views.add_timetable_post),
@@ -41,13 +44,25 @@ urlpatterns = [
     path('view_timetable/', views.view_timetable),
 
     path('view_complaint/', views.view_complaint),
+    path('send_reply_get/<id>', views.send_reply_get),
+    path('send_reply_post/', views.send_reply_post),
     path('view_feedback/', views.view_feedback),
 
     path('view_exam/', views.view_exam),
+    path('add_exam_schedule_post/', views.add_exam_schedule_post),
+    path('add_exam_schedule_get/<id>', views.add_exam_schedule_get),
+    path('edit_exam_schedule_get/<id>', views.edit_exam_schedule_get),
+    path('edit_exam_schedule_post/', views.edit_exam_schedule_post),
+    path('delete_exam_schedule/<id>', views.delete_exam_schedule),
+    path('view_teacher_exam/', views.view_teacher_exam),
     path('delete_exam/', views.delete_exam),
 
+    path('allocate_subject_get/', views.allocate_subject_get),
+    path('allocate_subject_post/', views.allocate_subject_post),
     path('view_subjectallocation/', views.view_subjectallocation),
-    path('delete_subjectallocation/', views.delete_subjectallocation),
+    path('edit_allocated_subject_get/<id>', views.edit_allocated_subject_get),
+    path('edit_allocate_subject_post/', views.edit_allocate_subject_post),
+    path('delete_subjectallocation/<id>', views.delete_subjectallocation),
 
     path('add_department_post/', views.add_department_post),
     path('add_department/', views.add_department),
@@ -90,5 +105,19 @@ urlpatterns = [
     path('edit_library/<id>', views.edit_library),
     path('edit_library_post/', views.edit_library_post),
     path('delete_library/<id>', views.delete_library),
+
+    path('parent_get/', views.parent_get),
+    path('parent_view_profile/', views.parent_view_profile),
+    path('parent_change_password_get/', views.parent_change_password_get),
+    path('parent_change_password_post/', views.parent_change_password_post),
+
+
+    path('library_get/', views.library_get),
+    path('library_change_password_get/', views.library_change_password_get),
+    path('library_change_password_post/', views.library_change_password_post),
+    path('library_view_profile/', views.library_view_profile),
+
+
+    path('flutter_login/', views.flutter_login),
 
 ]

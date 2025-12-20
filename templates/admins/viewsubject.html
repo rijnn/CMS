@@ -1,3 +1,6 @@
+{% extends 'admins/index.html' %}
+{% block body %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,6 +21,8 @@
           <th>subject name</th>
           <th>Semester</th>
           <th>Course</th>
+            <td>Action</td>
+            <td>Exam</td>
         </tr>
       </thead>
       <tbody>
@@ -27,10 +32,13 @@
             <td>{{ forloop.counter }}</td>
             <td>{{ i.subject_name }}</td>
             <td>{{ i.semester }}</td>
-            <td>{{ i.COURSE.name }}</td>
+            <td>{{ i.COURSE.course_name }}</td>
              <td><a href="/myapp/edit_subject/{{ i.id }}" class="btn btn-sm btn-primary">edit</a>
                 <a href="/myapp/delete_subject/{{ i.id }}" class="btn btn-sm btn-primary">delete</a>
             </td>
+        <td>
+            <a href="/myapp/add_exam_schedule_get/{{ i.id }}" class="btn btn-warning">Exam schedule</a>
+        </td>
         </tr>
         {% endfor %}
 
@@ -50,3 +58,4 @@
   </script>
 </body>
 </html>
+{% endblock %}

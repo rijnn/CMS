@@ -1,3 +1,6 @@
+{% extends 'admins/index.html' %}
+{% block body %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +28,8 @@
         <tr>
             <td>{{ forloop.counter }}</td>
             <td>{{ i.name }}</td>
-            <td><a href="/myapp/edit_department/{{ i.id }}" class="btn btn-sm btn-primary">edit</a>
+          <td>
+{#            <a href="/myapp/edit_department/{{ i.id }}" class="btn btn-sm btn-primary">edit</a>#}
                 <a href="/myapp/delete_department/{{ i.id }}" class="btn btn-sm btn-primary">delete</a>
             </td>
 
@@ -48,3 +52,4 @@
   </script>
 </body>
 </html>
+{% endblock %}

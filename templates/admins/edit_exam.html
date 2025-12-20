@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<form action="/myapp/edit_exam_schedule_post/" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="id" value="{{ d.id }}">
+{#    <input type="hidden" name="sid" value="{{ sid }}">#}
+    <div class="form-group">
+                        <label for="date">Date</label>
+        <input type="date" class="form-control" id="date" name="date" value="{{ d.date | date:'Y-m-d' }}" required>
+                    </div>
+                        <button type="submit" class="btn btn-primary btn-block">Submit</button>
+
+</form>
+</body>
+</html>

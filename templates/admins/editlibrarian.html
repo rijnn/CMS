@@ -15,7 +15,7 @@
       <div class="row mb-3">
         <label for="name" class="col-sm-4 ">Full Name</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" name="name" required>
+          <input type="text" class="form-control" name="name" value="{{ d.name }}" required>
         </div>
       </div>
 
@@ -23,11 +23,11 @@
         <label class="col-sm-4 ">Gender</label>
         <div class="col-sm-8">
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="gender" name="male" required>
+            <input class="form-check-input" type="radio" name="gender" value="male" {% if d.gender == 'male' %}checked{% endif %} required>
             <label class="form-check-label" for="male">Male</label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="gender" name="female" required>
+            <input class="form-check-input" type="radio" name="gender" value="male" {% if d.gender == 'female' %}checked{% endif %} required>
             <label class="form-check-label" for="female">Female</label>
           </div>
         </div>
@@ -36,49 +36,49 @@
       <div class="row mb-3">
         <label for="dob" class="col-sm-4 ">Date of Birth</label>
         <div class="col-sm-8">
-          <input type="date" class="form-control" name="dob" required>
+          <input type="date" class="form-control" name="dob" value="{{ d.dob | date:'Y-m-d' }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="email" class="col-sm-4 ">Email address</label>
         <div class="col-sm-8">
-          <input type="email" class="form-control" name="email" required>
+          <input type="email" class="form-control" name="email" value="{{ d.email }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="phone" class="col-sm-4 ">Phone Number</label>
         <div class="col-sm-8">
-          <input type="tel" pattern="[0-9]{10}" class="form-control" name="phone" required>
+          <input type="tel" pattern="[0-9]{10}" class="form-control" name="phone" value="{{ d.phone }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="place" class="col-sm-4 ">Place</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" name="place" required>
+          <input type="text" class="form-control" name="place" value="{{ d.place }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="state" class="col-sm-4 ">State</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" name="state" required>
+          <input type="text" class="form-control" name="state" value="{{ d.state }}"required>
         </div>
       </div>
 
               <div class="row mb-3">
         <label for="state" class="col-sm-4 ">District</label>
         <div class="col-sm-8">
-          <input type="text" class="form-control" name="district" required>
+          <input type="text" class="form-control" name="district" value="{{ d.district }}" required>
         </div>
       </div>
 
       <div class="row mb-3">
         <label for="pincode" class="col-sm-4 ">Pincode</label>
         <div class="col-sm-8">
-          <input type="text" pattern="[0-9]{6}" class="form-control" name="pincode" required>
+          <input type="text" pattern="[0-9]{6}" class="form-control" name="pincode" value="{{ d.pin }}" required>
         </div>
       </div>
 
@@ -86,6 +86,7 @@
         <label for="photo" class="col-sm-4 ">Upload Photo</label>
         <div class="col-sm-8">
           <input type="file" class="form-control" name="photo" accept="image/*" >
+             <img src="{{ d.photo }}" height="100" width="100">
         </div>
       </div>
 

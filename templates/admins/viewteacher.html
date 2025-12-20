@@ -1,3 +1,7 @@
+{% extends 'admins/index.html' %}
+{% block body %}
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,6 +30,7 @@
             <th>Pincode</th>
             <th>Photo</th>
             <th>Course</th>
+            <th></th>
         </tr>
       </thead>
       <tbody>
@@ -42,7 +47,8 @@
             <td>{{ i.state }}</td>
             <td>{{ i.district }}</td>
             <td>{{ i.pin }}</td>
-            <td>{{ i.photo }}</td>
+            <td><img src="{{ i.photo }}" height="100" width="100"></td>
+            <td>{{ i.COURSE.course_name }}</td>
             <td>
                 <a href="/myapp/edit_teacher/{{ i.id }}" class="btn btn-sm btn-primary">edit</a>
                 <a href="/myapp/delete_teacher/{{ i.id }}" class="btn btn-sm btn-primary">delete</a>
@@ -66,3 +72,4 @@
   </script>
 </body>
 </html>
+{% endblock %}
