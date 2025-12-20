@@ -10,7 +10,7 @@ This project serves as a foundational college administration system that can be 
 - User authentication (Admin / Staff / Student)
 - Student and faculty management
 - Course and subject handling
-- SQLite database for easy setup
+- MySQL database for easy setup
 - Django admin panel for backend control
 - Server-rendered UI using Django templates
 
@@ -19,8 +19,8 @@ This project serves as a foundational college administration system that can be 
 ## Tech Stack
 
 - **Backend:** Python, Django  
-- **Database:** SQLite  
-- **Frontend:** HTML, CSS (Django Templates)
+- **Database:** MySQL  
+- **Frontend:** HTML, CSS (Bootstrap)
 
 ---
 
