@@ -24,5 +24,4 @@ This project serves as a foundational college administration system that can be 
 
 ---
 
-## Project Structure
 
