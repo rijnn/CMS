@@ -20,7 +20,7 @@ This project serves as a foundational college administration system that can be 
 
 - **Backend:** Python, Django  
 - **Database:** MySQL  
-- **Frontend:** HTML, CSS (Bootstrap)
+- **Frontend:** HTML, CSS 
 
 ---
 
